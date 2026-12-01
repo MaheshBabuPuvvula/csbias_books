@@ -1,0 +1,20 @@
+{
+  "name": "csbias-books-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch-path=src src/index.js --dev",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "seed": "node src/db/seed.js --force"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "nanoid": "^5.1.16"
+  }
+}

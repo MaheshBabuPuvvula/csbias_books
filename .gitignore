@@ -1,0 +1,9 @@
+node_modules
+client/dist
+server/data/db.json
+server/data/*.tmp
+server/uploads/*
+!server/uploads/academy/
+!server/uploads/.gitkeep
+.env
+.DS_Store
