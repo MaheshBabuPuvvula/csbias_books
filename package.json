@@ -2,18 +2,11 @@
   "name": "csbias-books",
   "private": true,
   "version": "1.0.0",
-  "description": "Premium 3D animated online bookstore — React + Three.js client, Express API",
-  "workspaces": [
-    "client",
-    "server"
-  ],
+  "description": "CSB IAS Academy 3D bookstore — static React + Three.js site (Vercel-ready)",
+  "workspaces": ["client"],
   "scripts": {
-    "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev": "npm run dev -w client",
     "build": "npm run build -w client",
-    "start": "npm run start -w server",
-    "seed": "npm run seed -w server"
-  },
-  "devDependencies": {
-    "concurrently": "^9.2.5"
+    "preview": "npm run preview -w client"
   }
 }

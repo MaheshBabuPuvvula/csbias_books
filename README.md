@@ -1,87 +1,63 @@
-# CSB IAS Academy Books — the academy's UPSC bookstore
+# CSB IAS Academy Books — static 3D bookstore
 
-The official online bookstore for CSB IAS Academy (Hyderabad & Vijayawada): UPSC study materials, current affairs magazines, PSIR optional and Mission Ekalavya books. A full e-commerce bookstore with a WebGL hero, page-turning books, a virtual bookshelf,
-real cart/checkout/auth flows, Razorpay-ready payments and an admin dashboard.
+The online bookstore for **CSB IAS Academy** (Hyderabad & Vijayawada): the academy's nine
+UPSC subject books with their real cover scans, a 3D hero book that opens and turns its pages,
+a page-turning preview reader, shop, cart, checkout, customer accounts and an admin dashboard.
 
-| Layer | Stack |
+This branch (`main`) is a **static site** — no server or database — so it deploys to
+**Vercel** (or any static host) as plain files.
+
+| | |
 |---|---|
-| Client | React 19 · TypeScript · Vite · Tailwind CSS v4 · Framer Motion · GSAP + ScrollTrigger · Lenis · Three.js · React Three Fiber · Drei · TanStack Query · Zustand · Lucide · Recharts |
-| Server | Node.js · Express · JWT auth (bcrypt) · Multer uploads · JSON document store behind a repository layer |
+| Stack | React 19 · TypeScript · Vite · Tailwind CSS v4 · Three.js / React Three Fiber / Drei · Framer Motion · GSAP · Lenis · TanStack Query · Zustand |
+| Full-stack version | branch **`backup/fullstack-express`** — Express API, JSON database, JWT auth, real Razorpay order creation & signature checks |
 
-## Quick start
-
-```bash
-npm install          # installs client + server (npm workspaces)
-npm run dev          # API on :4000, storefront on http://localhost:5173
-```
-
-The database seeds itself on first run with the academy's 9 published subject books (Indian Polity, Governance in India, Indian History, History of Modern India, World & Indian Geography, Indian Economy, Environment, Science and Technology, Indian Society), using their real wrap-around cover scans from `server/uploads/academy/`. **Prices, page counts, ISBNs and publication dates are placeholders** — csbias.com doesn't list them; set them in Admin → Books. No reviews are seeded. The catalogue lives in `server/src/db/catalog-data.js`; brand details, branches and social links live in `client/src/lib/format.ts` (`BRAND`).
-Reset it anytime with `npm run seed`.
-
-**Demo accounts** (also one-click buttons on the sign-in page)
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | admin@csbiasbooks.com | admin123 |
-| Customer | reader@csbiasbooks.com | reader123 |
-
-Coupon codes to try: `WELCOME10`, `FREESHIP`, `ASPIRANT150` (orders ≥ ₹1,499).
-
-**Typography:** Libre Caslon Text (headings and covers), Source Sans 3 (interface) and Source Serif 4 (reading pages). Change them in `client/index.html`, `client/src/index.css` (`--font-*`) and `client/src/lib/cover.ts`.
-
-### Production
+## Run locally
 
 ```bash
-npm run build        # builds client/dist
-npm start            # Express serves the API *and* the built storefront on $PORT
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # outputs client/dist
+npm run preview    # serve the built site
 ```
 
-Copy `server/.env.example` to `server/.env` and set at least `JWT_SECRET` and `CLIENT_URL`.
+## Deploy to Vercel
 
-## Features
+Import the GitHub repo in Vercel — `vercel.json` already sets everything:
 
-**Storefront**
-- Cinematic hero: floating WebGL books with real thickness, printed spines, clearcoat covers, pointer parallax, scroll-driven camera, gold dust particles. Click the centre book to watch it open, turn its pages and close.
-- 3D book engine (`client/src/components/three/Book3D.tsx`): hinged hard covers, striped page block, bendable leaves that curl as they turn, spring-damped motion.
-- Procedural cover art (`client/src/lib/cover.ts`): every cover, spine, back cover and preview page is painted on canvas — one source powers both CSS cards and WebGL textures, so there are no image downloads.
-- Featured cards with cursor-tilt 3D books and cover shine, quick view, wishlist, add-to-cart.
-- 12 category cards with fanned 3D book compositions; bestseller 3D coverflow (drag / arrows / keys); Book of the Day spotlight stage; scroll-scrubbed storytelling band; pinned horizontal New Arrivals; virtual bookshelf — click a spine to pull the book out and read it.
-- Flipbook reader: opens from the cover, drag-to-turn pages with live shading, keyboard support, single-page mode on phones.
-- Shop: search, category/author/price/rating filters, bestseller/new/discount toggles, 6 sort orders, grid/list views, pagination, mobile filter sheet — all URL-driven and shareable.
-- Product page: interactive 3D book (drag to rotate, front/spine/back, open and turn pages), full metadata, quantity, buy now, wishlist, reviews with rating breakdown, related books.
-- Cart drawer with persistent storage, free-delivery meter, animated empty state; synced to the server for signed-in customers.
-- Checkout: contact, saved/new addresses, standard/express shipping, coupons, Razorpay or Cash on Delivery, order confirmation with tracking timeline.
-- Accounts: register, login, forgot/reset password, profile, password change, order history (cancel), wishlist, saved addresses.
+- Install command: `npm install`
+- Build command: `npm run build`
+- Output directory: `client/dist`
+- SPA rewrites so deep links like `/book/indian-polity` work on refresh
 
-**Admin** (`/admin`): stats, 30-day revenue chart, orders by status, revenue by category, low-stock alerts, top sellers; CRUD for books (cover upload *or* built-in cover designer with live 3D preview), categories, authors, discounts; inventory bulk edit; order status & tracking; customers (block/unblock); review moderation; homepage merchandising (hero book, book of the day, featured/bestseller/new flags, shipping rates).
+No environment variables are needed.
 
-## Payments (Razorpay)
+## How data works in the static version
 
-Without keys the server runs in **test mode**: checkout shows a simulated payment screen and the
-server accepts a test signature. To go live, set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`:
+All data lives in **each visitor's browser** (`localStorage`), seeded from
+`client/src/data/catalog.ts` (see `client/src/lib/localDb.ts` and `client/src/lib/api.ts`):
 
-1. `POST /api/orders` re-prices the cart server-side and creates a `pending` order.
-2. `POST /api/payments/razorpay/order` creates the Razorpay order.
-3. Razorpay Checkout opens in the browser.
-4. `POST /api/payments/razorpay/verify` checks the HMAC signature, marks the order paid and decrements stock.
-5. Optional: point a Razorpay webhook at `/api/payments/razorpay/webhook` (set `RAZORPAY_WEBHOOK_SECRET`) to confirm `payment.captured` events.
+- The catalogue, prices and covers come from `catalog.ts`. **To change books or prices for everyone, edit that file and redeploy** (bump `DB_VERSION` in `localDb.ts` so returning visitors get the update).
+- Accounts, orders, wishlist and cart are stored per browser — they are **not shared** between visitors or devices.
+- The **admin dashboard is a per-browser demo**: edits made there only affect that browser. Demo logins are shown on the sign-in page (`admin@csbiasbooks.com` / `admin123`, `reader@csbiasbooks.com` / `reader123`).
+- Payments use a **simulated Razorpay test screen** — no money is charged. Live payments need the server on `backup/fullstack-express` (orders must be created and verified server-side).
+- Forgot-password shows the reset link on screen (there is no email service).
 
-## Database
+When the store needs real orders, shared accounts and live payments, deploy the
+`backup/fullstack-express` branch (or add serverless functions) — `api.ts` keeps the same
+function names, so only that file needs to switch back to `fetch()` calls.
 
-`server/src/db/store.js` exposes the same async repository API (`find`, `findById`, `insert`, `update`, `remove`, `count`)
-for every collection: books, categories, authors, users, orders, carts, wishlists, reviews, discounts,
-subscribers, reset tokens, settings. Data lives in `server/data/db.json`. Moving to PostgreSQL (Prisma/Drizzle) or MongoDB
-means re-implementing `collection()` — routes don't change.
+## Catalogue
 
-## Performance & accessibility
+Indian Polity · Governance in India · Indian History · History of Modern India ·
+World & Indian Geography · Indian Economy · Environment · Science and Technology · Indian Society —
+"For Civil Services and State Services Examinations", under the guidance of Smt. Bala Latha Madam.
 
-- 3D scenes and charts are lazy-loaded chunks; canvases pause when off-screen and drop resolution, particles and shadows on phones and low-core devices.
-- `prefers-reduced-motion` disables smooth scrolling and most motion.
-- Keyboard navigation for the reader, carousel, search (`Ctrl/⌘ + K`) and dialogs; skip link; labelled controls; visible focus rings.
+**Placeholders to replace:** price (₹499 each), page count, ISBN, publication date, and the
+sample preview passages — csbias.com doesn't list these.
 
-## Before launch
+Cover scans: `client/public/covers/academy/` (back | spine | front in one image; band positions in `WRAP`).
 
-- Send the password-reset link through an email provider (see the `TODO(production)` in `server/src/routes/account.js`).
-- Replace the JSON store with a managed database for multi-instance hosting.
-- Store uploaded covers in object storage (S3, Cloudinary…) instead of `server/uploads`.
-- Set real prices, page counts, ISBNs and publication dates for the 9 books, and replace the sample preview passages with real pages from each book.
+## Typography
+
+Libre Caslon Text (headings, covers) · Source Sans 3 (interface) · Source Serif 4 (reading pages).

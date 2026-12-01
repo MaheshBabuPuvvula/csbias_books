@@ -2,7 +2,7 @@
  * CSB IAS Academy catalogue — the nine subject books published by the academy
  * (as shown on csbias.com, "Comprehensive UPSC Study Materials").
  *
- * Cover art: the academy's own wrap-around cover scans in server/uploads/academy/.
+ * Cover art: the academy's own wrap-around cover scans in client/public/covers/academy/.
  * Each scan holds back | spine | front side by side; `wrap` gives those bands as
  * fractions of the image width, so the store can show the real front, spine and back.
  *
@@ -15,7 +15,7 @@ export const GUIDANCE_NOTE = 'Director, CSB IAS Academy Hyderabad & Vijayawada';
 export const SUBTITLE = 'For Civil Services and State Services Examinations';
 
 // [slug, name, description, accent colour]
-export const CATEGORIES = [
+export const CATEGORIES: [string, string, string, string][] = [
   ['indian-polity', 'Indian Polity', 'The Constitution, Parliament, judiciary, federalism and constitutional bodies.', '#7a2335'],
   ['governance', 'Governance', 'Government policies, public administration, accountability and e-governance.', '#2d4a3e'],
   ['ancient-medieval-history', 'Indian History', 'Ancient and medieval India — civilisations, dynasties, culture and heritage.', '#6b4423'],
@@ -27,13 +27,10 @@ export const CATEGORIES = [
   ['indian-society', 'Indian Society & Social Issues', 'Diversity, social institutions, demographic change and social justice.', '#3b2a6b'],
 ];
 
-const WRAP = { back: [0, 0.466], spine: [0.471, 0.532], front: [0.537, 1] };
-const cover = (file, palette) => ({ style: 'frame', palette, image: null, wrap: { src: `/uploads/academy/${file}.jpg`, ...WRAP } });
-
 /**
  * [slug, title, subtitle, category, cover file, palette, flags (B bestseller, F featured, N new), description]
  */
-export const BOOKS = [
+export const BOOKS: [string, string, string, string, string, [string, string, string, string], string, string][] = [
   ['indian-polity', 'Indian Polity', SUBTITLE, 'indian-polity', 'Book-1-2', ['#3a1410', '#6b2418', '#e0b34a', '#fbefd9'], 'BFN',
     'The Indian Constitution, Fundamental Rights, Directive Principles, Parliament, the President and Prime Minister, the judiciary, federalism, local governance and constitutional bodies — the working of India\'s political and administrative system for Prelims and Mains.'],
   ['governance-in-india', 'Governance in India', SUBTITLE, 'governance', 'Book-2', ['#1e3a2a', '#35603f', '#f1a334', '#fbf3e4'], 'FN',
@@ -57,7 +54,7 @@ export const BOOKS = [
 // Placeholder commercial details — replace with the academy's real values.
 export const PLACEHOLDER = { price: 499, discountPrice: null, pages: 300, publishedAt: '2026-06-01', format: 'Paperback', stock: 50 };
 
-export const PASSAGES = {
+export const PASSAGES: Record<string, string[]> = {
   'indian-polity': [
     'The Constitution of India is not merely a legal document; it is the framework through which a diverse nation agreed to govern itself. Every institution studied in this book draws its authority, and its limits, from its pages.',
     'For the aspirant, the first task is to understand structure before detail. Learn how the three organs of the state are arranged, how power is divided between the Union and the states, and where the citizen stands in relation to both.',
@@ -114,3 +111,7 @@ export const SETTINGS = {
   heroFeatured: 'indian-polity',
   bookOfTheDay: 'history-of-modern-india',
 };
+
+/** Where each band sits in the wrap-around scans (fractions of image width). */
+export const WRAP = { back: [0, 0.466] as [number, number], spine: [0.471, 0.532] as [number, number], front: [0.537, 1] as [number, number] };
+export const coverSrc = (file: string) => `/covers/academy/${file}.jpg`;

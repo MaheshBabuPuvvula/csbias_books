@@ -213,7 +213,7 @@ export default function Checkout() {
               <PayOption active={payment === 'cod'} onClick={() => setPayment('cod')} icon={<Wallet size={18} />} title="Cash on delivery" sub="Pay when your books arrive" />
             </div>
             {payment === 'razorpay' && payCfg?.mode === 'test' && (
-              <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200/90">Test mode: Razorpay keys are not configured on the server, so a simulated payment screen will be shown. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to enable live payments.</p>
+              <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200/90">Demo mode: this preview site uses a simulated Razorpay screen — no money is charged. Live payments will be enabled once the store’s payment server is connected.</p>
             )}
             <label htmlFor="f-notes" className="label mt-5">Order notes (optional)</label>
             <textarea id="f-notes" className="input min-h-20" value={form.notes} onChange={up('notes')} placeholder="Gift message, delivery instructions…" />
